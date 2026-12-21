@@ -13,7 +13,9 @@ import os
 import re
 import sys
 
-root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# The project folder is the one with index.html: this file's own folder, or the one above it (tools/).
+here = os.path.dirname(os.path.abspath(__file__))
+root = here if os.path.exists(os.path.join(here, "index.html")) else os.path.dirname(here)
 out = os.path.join(root, "my-portrait.js")
 IMAGE = re.compile(r"\.(jpe?g|png|webp)$", re.I)
 LIKELY = {"photo", "image", "pic", "portrait", "me", "dhari"}

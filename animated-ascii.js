@@ -640,21 +640,17 @@
     if (fadeIn > 0) { ctx.fillStyle = `rgba(0,0,0,${fadeIn})`; ctx.fillRect(S.x, S.y, S.w, S.h); }
   }
 
-  // ---------- Loading photo from backend ----------
-  function load(src, newSettings) {
-    const img = new Image();
-    img.crossOrigin = "anonymous";   // allows canvas pixel reading when served from a backend
-    img.onload = () => {
-      image = img;
-      if (newSettings) settings = newSettings;
-      if (!held) startTime = performance.now();
-      build();
-    };
-    img.onerror = () => {
-      console.error("Could not load portrait image from:", src);
-    };
-    img.src = src;
-  }
+  // ---------- Loading the photo ----------
+  // Looks for the photo in this order, and uses the first that works:
+  //   1. the photo baked into my-portrait.js (window.PORTRAIT_SRC, a data: address)
+  //   2. a photo you picked earlier with "Choose a photo" (remembered in this browser)
+  //   3. photo.jpg / photo.png ... next to index.html (only possible when served over http)
+  //   4. otherwise: a "Choose a photo" card, or drop a photo onto the page
+  // Nothing here touches the internet.
+  const IS_HTTP = /^https?:$/.test(location.protocol);
+  const STORE_KEY = "ascii-portrait-photo";
+  const NAMES = ["photo", "portrait", "image", "me", "dhari", "pic"];
+  const EXTS = ["jpg", "jpeg", "png", "webp"];
 
   const toast = document.getElementById("toast");
   const showToast = (html) => {
@@ -662,6 +658,109 @@
     toast.innerHTML = html;
     toast.hidden = !html;
   };
+
+  const loadImage = (src) => new Promise((resolve, reject) => {
+    const img = new Image();
+    // Only a picture from another website needs this flag. data: / blob: / same-folder pictures
+    // don't, and on a double-clicked file the flag would make the browser refuse the picture.
+    if (/^https?:\/\//i.test(src)) img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("could not load " + String(src).slice(0, 60)));
+    img.src = src;
+  });
+
+  // Show a loaded picture. Returns false (and asks for another photo) if the browser won't let us read it.
+  function useImage(img, newSettings) {
+    const previous = image;
+    image = img;
+    if (newSettings) settings = newSettings;
+    try {
+      build();
+    } catch (err) {
+      console.error("The browser would not let the page read this photo:", err);
+      image = previous;
+      if (previous) { try { build(); } catch (e) { /* keep going */ } } else { cells = []; grid = []; }
+      showPicker("The browser would not let the page read that photo. Please choose it with the button instead.");
+      return false;
+    }
+    if (!held) startTime = performance.now();   // already past the intro: play the reveal now
+    hidePicker();
+    return true;
+  }
+
+  async function findPhoto() {
+    const attempt = async (src) => {
+      const img = await loadImage(src).catch(() => null);
+      return img ? useImage(img) : false;
+    };
+    if (window.PORTRAIT_SRC && await attempt(window.PORTRAIT_SRC)) return;
+    try {
+      const saved = localStorage.getItem(STORE_KEY);
+      if (saved && await attempt(saved)) return;
+    } catch (e) { /* storage blocked: skip */ }
+    if (IS_HTTP) {
+      for (const name of NAMES) for (const ext of EXTS) if (await attempt(`${name}.${ext}`)) return;
+    }
+    if (!image) showPicker();
+  }
+
+  // ---------- "Choose a photo" card + drag and drop ----------
+  let picker = null;
+  function ensurePicker() {
+    if (picker) return picker;
+    picker = document.createElement("div");
+    picker.id = "picker";
+    picker.hidden = true;
+    picker.innerHTML =
+      '<div class="box"><p class="t">Add a photo to begin</p>' +
+      '<p class="s">Choose the photo, or drop it anywhere on this page. It never leaves this computer.</p>' +
+      '<p class="e" hidden></p>' +
+      '<button type="button" class="pick">Choose a photo</button>' +
+      '<input type="file" accept="image/*" hidden></div>';
+    document.body.appendChild(picker);
+    const input = picker.querySelector("input");
+    picker.querySelector(".pick").addEventListener("click", () => input.click());
+    input.addEventListener("change", () => { handleFile(input.files && input.files[0]); input.value = ""; });
+    return picker;
+  }
+  function showPicker(message) {
+    ensurePicker();
+    const e = picker.querySelector(".e");
+    e.textContent = message || "";
+    e.hidden = !message;
+    picker.hidden = false;
+  }
+  function hidePicker() { if (picker) picker.hidden = true; }
+
+  // Remember a photo picked by hand (a smaller copy), so reloading the page doesn't ask again.
+  function remember(img, type) {
+    if (window.PORTRAIT_SRC) return;   // a photo baked into my-portrait.js always wins
+    try {
+      const k = Math.min(1, 1100 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      localStorage.setItem(STORE_KEY, c.toDataURL(type === "image/png" ? "image/png" : "image/jpeg", 0.9));
+    } catch (e) { /* too big, or storage blocked: it just won't be remembered */ }
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { showPicker("That doesn't look like a photo. Try a .jpg, .png or .webp file."); return; }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const img = await loadImage(reader.result).catch(() => null);
+      if (img && useImage(img)) remember(img, file.type);
+      else if (!img) showPicker("This browser couldn't open that photo. Try a .jpg or .png.");
+    };
+    reader.onerror = () => showPicker("Couldn't read that file. Please try again.");
+    reader.readAsDataURL(file);
+  }
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    handleFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+  });
 
   // ---------- Set-up mode (press C): click left eye, right eye, chin ----------
   let calib = null;
@@ -704,7 +803,7 @@
   document.addEventListener("pointerleave", () => { mouse.active = false; });
   window.addEventListener("blur", () => { mouse.active = false; });
   window.addEventListener("pointerdown", (e) => {
-    if (e.target.closest && e.target.closest("#toast pre")) return;
+    if (e.target.closest && e.target.closest("#toast pre, #picker")) return;
     if (calib && calib.done) { calib = null; showToast(""); return; }
     if (calib) { calibClick(e.clientX, e.clientY); return; }
     setMouse(e.clientX, e.clientY);
@@ -732,7 +831,7 @@
   // Lets an intro screen start the reveal when it is ready (see intro.js).
   window.AsciiPortrait = {
     hasPhoto: () => !!image,
-    load,
+    load: (src, newSettings) => loadImage(src).then((img) => useImage(img, newSettings)),
     start() {
       held = false;
       ripples.length = 0;
@@ -741,6 +840,6 @@
   };
 
   build();
-  if (window.PORTRAIT_SRC) load(window.PORTRAIT_SRC);
+  findPhoto();
   requestAnimationFrame(frame);
 })();

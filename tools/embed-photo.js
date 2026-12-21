@@ -9,7 +9,8 @@
 const fs = require("fs");
 const path = require("path");
 
-const root = path.join(__dirname, "..");
+// The project folder is the one with index.html: this file's own folder, or the one above it (tools/).
+const root = fs.existsSync(path.join(__dirname, "index.html")) ? __dirname : path.join(__dirname, "..");
 const out = path.join(root, "my-portrait.js");
 const IMAGE = /\.(jpe?g|png|webp)$/i;
 

@@ -14,7 +14,8 @@ Follow [@aiwithaarzoo](https://www.instagram.com/aiwithaarzoo/) on Instagram for
 
 1. Download this repo (**Code → Download ZIP**, then unzip) or `git clone` it.
 2. Double-click **`index.html`** to open it in Chrome, Edge, Firefox or Safari.
-3. Click **Choose a photo** (or drop a photo onto the page).
+3. If no photo is baked in yet, a **Choose a photo** card appears (or drop a photo onto the page).
+   The page remembers your choice in this browser, so reloading doesn't ask again.
 4. Press **`C`**, then click **the eye on the left of the screen**, **the eye on the right**, and
    **the bottom of the chin**. Blinking and eye-tracking switch on.
 
@@ -123,7 +124,7 @@ In `animated-ascii.js` you can also change:
 
 | File | What it is |
 |---|---|
-| `index.html` | The page |
+| `index.html` | The page (loads `portrait.js`, then `my-portrait.js` if it exists) |
 | `intro.js`, `intro.css` | The Good Morning sunrise intro and its message (edit `CONFIG` in `intro.js`) |
 | `start-windows.bat`, `start-mac.command` | Double-click: converts the photo in this folder and opens the page |
 | `style.css` | Layout, welcome screen and messages |
@@ -146,4 +147,3 @@ In `animated-ascii.js` you can also change:
 ## License
 
 [MIT](LICENSE): free to use, change and share.
-# my

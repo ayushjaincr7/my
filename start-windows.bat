@@ -2,29 +2,37 @@
 rem Windows: double-click this. It finds the photo in this folder, converts it, and opens the page.
 cd /d "%~dp0"
 
+set "JS=tools\embed-photo.js"
+if not exist "%JS%" set "JS=embed-photo.js"
+set "PY=tools\embed_photo.py"
+if not exist "%PY%" set "PY=embed_photo.py"
+
 where node >nul 2>nul && goto usenode
 where py >nul 2>nul && goto usepy
 where python >nul 2>nul && goto usepython
-echo Please install Node.js (https://nodejs.org) or Python, then double-click this again.
+echo Node.js or Python was not found, so the photo can't be converted automatically.
+echo The page will open and ask you to choose a photo instead.
 pause
-exit /b 1
+goto open
 
 :usenode
-node tools\embed-photo.js
+node "%JS%"
 goto done
 
 :usepy
-py tools\embed_photo.py
+py "%PY%"
 goto done
 
 :usepython
-python tools\embed_photo.py
+python "%PY%"
 
 :done
 if errorlevel 1 (
   echo.
-  echo Could not convert the photo - see the message above.
+  echo No photo was converted - see the message above.
+  echo The page will open and ask you to choose a photo instead.
   pause
-  exit /b 1
 )
+
+:open
 start "" "index.html"

@@ -27,3 +27,28 @@ body[data-theme="paper"] { background: #f2f2f2; }
   font: 13px/1.5 ui-monospace, Menlo, monospace;
 }
 #toast pre { margin-top: 8px; padding: 8px; background: #000; border-radius: 6px; white-space: pre-wrap; user-select: text; }
+
+/* "Choose a photo" card: only shown when no photo could be found automatically. */
+#picker {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: rgba(5, 5, 6, 0.72);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+#picker[hidden] { display: none; }
+#picker .box {
+  max-width: 420px; padding: 28px 30px; text-align: center; border-radius: 16px;
+  background: rgba(24, 20, 36, 0.94); border: 1px solid rgba(255, 226, 170, 0.45);
+  color: #fff2dc; font-family: Georgia, 'Times New Roman', serif;
+}
+#picker .t { font-size: 1.5rem; font-style: italic; color: #ffd98a; }
+#picker .s { margin: 10px 0 18px; font-size: 0.98rem; line-height: 1.55; color: rgba(255, 238, 222, 0.85); }
+#picker .e { margin: 0 0 14px; font-size: 0.9rem; color: #ffb4a8; }
+#picker .e[hidden] { display: none; }
+#picker .pick {
+  font: inherit; font-size: 1.05rem; color: #fff3da; cursor: pointer;
+  padding: 0.7em 1.7em; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 226, 170, 0.7);
+}
+#picker .pick:hover { background: rgba(255, 255, 255, 0.24); }
+#picker .pick:focus-visible { outline: 2px solid #ffe3a8; outline-offset: 4px; }

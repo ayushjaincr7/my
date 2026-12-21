@@ -23,5 +23,9 @@ window.PORTRAIT_SETTINGS = {
   fingers: []
 };
 
-// Replace this with your backend image path or full URL
-window.PORTRAIT_SRC = "/uploads/photo.jpg";
+// Leave this empty. The photo is normally baked into my-portrait.js (by start-windows.bat or
+// start-mac.command), which loads after this file and fills it in. With no photo baked in, the
+// page looks for photo.jpg / photo.png next to index.html (when served over http), and otherwise
+// shows a "Choose a photo" button. A path like "/uploads/photo.jpg" does NOT work when you
+// double-click index.html, because the browser has no such folder.
+window.PORTRAIT_SRC = "";
