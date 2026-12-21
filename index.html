@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050506" />
+  <title>Good Morning, Dhari</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="intro.css" />
+</head>
+<body>
+  <canvas id="portrait" aria-label="An animated portrait drawn with ASCII characters"></canvas>
+
+  <div id="toast" hidden></div>
+
+  <!-- Good Morning intro: sunrise, a message, then the light turns into the portrait (intro.js) -->
+  <main id="stage" class="stage">
+    <div class="layer sky"></div>
+    <div class="layer night"></div>
+    <div class="layer stars" id="stars"></div>
+    <div class="layer rays"></div>
+    <div class="sun"></div>
+
+    <svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hb" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6b3f86"/><stop offset="1" stop-color="#2a1d54"/>
+        </linearGradient>
+        <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2d2159"/><stop offset="1" stop-color="#110c2a"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,200 C180,120 340,150 520,190 C720,235 860,120 1060,140 C1240,160 1340,210 1440,170 L1440,320 L0,320 Z" fill="url(#hb)"/>
+      <path d="M0,260 C200,215 380,250 600,270 C820,290 1000,225 1200,245 C1320,257 1390,280 1440,268 L1440,320 L0,320 Z" fill="url(#hf)"/>
+    </svg>
+
+    <div class="layer dust" id="dust"></div>
+    <div class="layer flash"></div>
+
+    <section id="greeting" class="greeting">
+      <p id="hindi" class="hindi fade"></p>
+      <h1 id="title" class="title letters"></h1>
+      <p id="name" class="name letters" hidden></p>
+      <div id="orn" class="orn fade" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+      <div id="lines" class="lines"></div>
+      <button id="enter" class="btn enter" type="button" disabled></button>
+    </section>
+  </main>
+
+  <!-- After the reveal -->
+  <div id="caption" class="caption" hidden>
+    <p id="cap" class="cap"></p>
+    <p id="hint" class="hint"></p>
+  </div>
+  <button id="again" class="again" type="button" title="Watch again" aria-label="Watch again" hidden>↺</button>
+
+  <script src="portrait.js"></script>
+  <script src="intro.js"></script>
+  <script src="animated-ascii.js"></script>
+</body>
+</html>
