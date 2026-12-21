@@ -64,3 +64,14 @@ with open(out, "w", encoding="utf-8") as f:
     )
 print(f"Using {os.path.basename(path)}")
 print(f"Wrote my-portrait.js ({round(os.path.getsize(out) / 1024)} KB)")
+
+# GitHub Pages only shows what was uploaded. If .gitignore lists my-portrait.js, `git add .` skips it
+# and the published site has no photo.
+ignore_file = os.path.join(root, ".gitignore")
+if os.path.exists(ignore_file):
+    with open(ignore_file, encoding="utf-8") as f:
+        if re.search(r"^\s*/?my-portrait\.js\s*$", f.read(), re.M):
+            print(
+                "\nNOTE: my-portrait.js is listed in .gitignore, so git will NOT upload it, and a GitHub Pages\n"
+                "site would have no photo. To publish it, run:  git add -f my-portrait.js"
+            )

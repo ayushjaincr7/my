@@ -649,8 +649,13 @@
   // Nothing here touches the internet.
   const IS_HTTP = /^https?:$/.test(location.protocol);
   const STORE_KEY = "ascii-portrait-photo";
+  // A real website (GitHub Pages etc.) rather than a file on this computer or localhost.
+  const DEPLOYED = IS_HTTP && !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
   const NAMES = ["photo", "portrait", "image", "me", "dhari", "pic"];
-  const EXTS = ["jpg", "jpeg", "png", "webp"];
+  // GitHub Pages is case-sensitive: "photo.JPG" is a different file from "photo.jpg".
+  const EXTS = ["jpg", "jpeg", "png", "webp", "JPG", "JPEG", "PNG"];
+  const DEPLOY_HINT = "No photo came with this website. The file my-portrait.js (or photo.jpg) was most likely " +
+                      "not uploaded to GitHub. Commit it together with the site, push, and reload.";
 
   const toast = document.getElementById("toast");
   const showToast = (html) => {
@@ -699,9 +704,13 @@
       if (saved && await attempt(saved)) return;
     } catch (e) { /* storage blocked: skip */ }
     if (IS_HTTP) {
-      for (const name of NAMES) for (const ext of EXTS) if (await attempt(`${name}.${ext}`)) return;
+      // Ask for every likely file name at once (quick even on a slow site), then use the first that exists.
+      const names = NAMES.flatMap((name) => EXTS.map((ext) => `${name}.${ext}`));
+      const found = await Promise.all(names.map((src) => loadImage(src).catch(() => null)));
+      const first = found.find(Boolean);
+      if (first && useImage(first)) return;
     }
-    if (!image) showPicker();
+    if (!image) showPicker(DEPLOYED ? DEPLOY_HINT : undefined);
   }
 
   // ---------- "Choose a photo" card + drag and drop ----------

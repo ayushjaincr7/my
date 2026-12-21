@@ -54,3 +54,13 @@ fs.writeFileSync(
 );
 console.log(`Using ${path.basename(file)}`);
 console.log(`Wrote my-portrait.js (${Math.round(fs.statSync(out).size / 1024)} KB)`);
+
+// GitHub Pages only shows what was uploaded. If .gitignore lists my-portrait.js, `git add .` skips it
+// and the published site has no photo.
+const ignoreFile = path.join(root, ".gitignore");
+if (fs.existsSync(ignoreFile) && /^\s*\/?my-portrait\.js\s*$/m.test(fs.readFileSync(ignoreFile, "utf8"))) {
+  console.log(
+    "\nNOTE: my-portrait.js is listed in .gitignore, so git will NOT upload it, and a GitHub Pages\n" +
+    "site would have no photo. To publish it, run:  git add -f my-portrait.js"
+  );
+}

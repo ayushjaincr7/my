@@ -116,9 +116,18 @@ In `animated-ascii.js` you can also change:
 
 - **Privately:** zip the folder (including `my-portrait.js`) and send it. The receiver just
   double-clicks `index.html`.
-- **As a public web page (GitHub Pages):** only if you're happy for your photo to be public,
-  delete the `my-portrait.js` line from `.gitignore`, commit it, push to GitHub, then go to
-  *Settings → Pages* and deploy from the main branch.
+- **As a web page (GitHub Pages):** a published page is reachable by anyone who has the link, photo
+  included, so only do this if you're happy with that. Steps:
+  1. Run `start-windows.bat` / `start-mac.command` once, so `my-portrait.js` exists next to `index.html`.
+  2. Make sure it gets uploaded. If your repo has a `.gitignore` that lists `my-portrait.js` (or photo
+     files), `git add .` silently skips it, and the live page then has no photo. Fix with either
+     `git add -f my-portrait.js` or deleting that line from `.gitignore`.
+  3. Commit, push, then *Settings → Pages* and deploy from the main branch (root folder).
+  4. Wait a minute, then open the page and hard-refresh (Ctrl+Shift+R / Cmd+Shift+R): Pages and
+     browsers cache for a few minutes, so an old version can linger.
+  5. If you'd rather upload a plain photo instead, name it exactly `photo.jpg` (lowercase; Pages
+     treats `Photo.JPG` as a different file) and put it next to `index.html`.
+  The page tells you on screen when the photo file didn't make it to the website.
 
 ## Files
 
