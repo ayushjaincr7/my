@@ -16,7 +16,7 @@
 
   /* ================= EDIT THESE ================= */
   const CONFIG = {
-    name: "Dhari",                 // shown big under "Good Morning,". Use "" to hide.
+    name: "Rashmi",                 // shown big under "Good Morning,". Use "" to hide.
     hindi: "सुप्रभात",
     greeting: "Good Morning,",
     lines: [

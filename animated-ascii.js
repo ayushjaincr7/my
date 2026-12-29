@@ -110,11 +110,15 @@
       return sum / n;
     };
 
-    // Background = transparent pixels, plus near-white pixels connected to the
-    // photo's border (flood fill), so plain white backdrops disappear too.
+    // Background, found by flood fill from the photo's border. A cut-out (transparent or black
+    // around it) removes only that, so bright skin touching the edge is kept. Otherwise a plain
+    // white backdrop is removed.
+    const kind = backdropKind(px, cols, rows);
     const isBackdrop = (c, r) => {
       const j = (r * cols + c) * 4;
       if (px[j + 3] < 200) return true;
+      if (kind === "black") return Math.max(px[j], px[j + 1], px[j + 2]) < 18;
+      if (kind === "clear") return false;
       const sat = Math.max(px[j], px[j + 1], px[j + 2]) - Math.min(px[j], px[j + 1], px[j + 2]);
       return lumAt(c, r) > 0.8 && sat < 30;
     };
@@ -193,7 +197,7 @@
           cell.sPhase = hash(strand, 1) * 6.283;
           cell.sSpeed = 0.6 + hash(strand, 2) * 0.8;
           cell.strand = strand;
-          cell.windSide = smooth(face.x - 0.05, face.x + 0.3, c / cols);   // 0 = sheltered side
+          cell.windSide = windSide(c / cols, face.x);   // 0 = sheltered side
         }
         cells.push(cell);
         grid[r][c] = cell;
@@ -245,9 +249,30 @@
       }
     }
 
-    addFlyaways();
+    if (kind === "white") addFlyaways();
     applyTheme();
     buildEyes();
+  }
+
+  // What surrounds the subject: "clear" (transparent), "black" or "white".
+  function backdropKind(px, w, h) {
+    let clear = 0, black = 0, total = 0;
+    const look = (c, r) => {
+      const j = (r * w + c) * 4;
+      total++;
+      if (px[j + 3] < 200) clear++;
+      else if (Math.max(px[j], px[j + 1], px[j + 2]) < 18) black++;
+    };
+    for (let c = 0; c < w; c++) { look(c, 0); look(c, h - 1); }
+    for (let r = 0; r < h; r++) { look(0, r); look(w - 1, r); }
+    if (clear > total * 0.12) return "clear";
+    return black > total * 0.12 ? "black" : "white";
+  }
+
+  // How exposed a column is to the wind (0..1): the side the wind blows towards moves most.
+  function windSide(x, faceX) {
+    const left = settings.wind && settings.wind.x < 0;
+    return smooth(faceX - 0.05, faceX + 0.3, left ? 2 * faceX - x : x);
   }
 
   // Flyaway hairs: thin strands that reach out over the photo's white background.
@@ -299,7 +324,7 @@
           fade: clamp(cover * 2.2, 0.25, 0.85),          // thin strands are faint
           hair: 1, strand, body: r / rows,
           sPhase: hash(strand, 1) * 6.283, sSpeed: 0.6 + hash(strand, 2) * 0.8,
-          sAmp: (0.7 + hash(strand, 3) * 0.8) * (0.4 + 0.6 * smooth(face.x - 0.05, face.x + 0.3, c / cols)),
+          sAmp: (0.7 + hash(strand, 3) * 0.8) * (0.4 + 0.6 * windSide(c / cols, face.x)),
           delay: 0.4 + (REVEAL_SECONDS - 1.2) + hash(c, r) * 0.6, seed: hash(r, c, 7),
         });
       }
